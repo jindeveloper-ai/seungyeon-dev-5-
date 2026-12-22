@@ -1,3 +1,11 @@
+---
+doc_id: bapjallal-skill-rules
+doc_role: ai-master-rules
+version: "1.0.0"
+cache_policy: static-prefix-first
+---
+<!-- AI Prompt Cache Prefix: 이 블록과 아래 문서 원문은 정적 최상위 규칙서입니다. 상단을 수정하지 말고 파트별 변동 지시는 별도 프롬프트 뒤에 추가하세요. -->
+
 # skill.md — 밥잘알 AI 작업 규칙서
 
 > **이 문서는 AI가 읽는 문서다.** 팀원 5명이 각자 AI와 코딩해도 같은 모양의 코드가 나오게 하려고 만들었다.
@@ -29,7 +37,7 @@
 | 스타일 | CSS Modules + `src/styles/tokens.css` |
 | 데이터 | `src/mocks/*.json` + `src/services` (서버 없음) |
 | 패키지 관리 | npm |
-| 지도 | 미정 (실제 지도 API / 모의 지도) — 담당자에게 확인 |
+| 지도 · 실제 식당 | 카카오맵 (`.env`의 `VITE_KAKAO_MAP_KEY`). 키가 없거나 실패하면 Leaflet + 오픈스트리트맵, 그것도 안 되면 모의 지도 |
 
 **파트와 주소**
 
@@ -65,10 +73,10 @@
 
 | 우선 | 문서 | 내용 | 읽어야 할 때 |
 |---|---|---|---|
-| 1 | 통합 설계 계약서 v2 | 데이터 항목 이름 · 주소 · 걸러 보기/점수/정렬 규칙 · 테스트 12개(TC-01~12) | 데이터를 다루거나 화면을 연결할 때 항상 |
-| 2 | 프론트엔드 개발 가이드 | 폴더 구조 · 공통 부품 입력값 · 디자인 토큰 · QA 체크리스트 10개 | 화면과 부품을 만들 때 |
-| 3 | `design.md` 등 디자인 문서 3개 | 화면 디자인 | 화면 모양을 정할 때 |
-| 4 | 서비스 기획서(PRD) | 서비스 목표 · 범위 · 우선순위 | 범위가 헷갈릴 때 |
+| 1 | `docs/밥잘알_AI공동개발_통합설계계약서_v2.md` | 데이터 항목 이름 · 주소 · 걸러 보기/점수/정렬 규칙 · 테스트 12개(TC-01~12) | 데이터를 다루거나 화면을 연결할 때 항상 |
+| 2 | `docs/frontend/밥잘알_프론트엔드_개발가이드.md` | 폴더 구조 · 공통 부품 입력값 · 디자인 토큰 · QA 체크리스트 10개 | 화면과 부품을 만들 때 |
+| 3 | `docs/frontend/design/` (`DESIGN.md`, `STYLE_GUIDE.md`, `UI_GUIDELINES.md`, `UX_PRINCIPLES.md`, `bapjallal.md`, `toss.md`) | 디자인 철학 · 브랜드 컬러(라이트/다크) · 웹폰트 · CSS/스타일 컨벤션 · 레이아웃/반응형 · UX/마이크로카피 · Figma MCP 원본 보존 규칙 | 화면 모양·카피·스타일을 정할 때 |
+| 4 | `docs/밥잘알_서비스기획서_수정본.md` | 서비스 목표 · 범위 · 우선순위 | 범위가 헷갈릴 때 |
 | 5 | 파트 분담 | 누가 무엇을 맡는지, 파트별 확인 기준 | 시작할 때 |
 | — | `docs/CONTRIBUTING.md` | 브랜치 · 커밋 · PR 등 사람이 지킬 협업 규칙 | 커밋 · PR을 도울 때 |
 
@@ -134,7 +142,7 @@
 6. **정렬**: 가까운 순(`distanceAsc`) · 저렴한 순(`priceAsc`) · 점수 높은 순(`scoreDesc`).
    - 점수순에서 점수 없는 식당은 맨 뒤, 동점이면 가까운 순, 그다음 이름순. 가격순에서 가격 없는 식당도 맨 뒤.
 7. **음식 종류 값**: `korean`(한식) · `chinese`(중식) · `japanese`(일식) · `western`(양식) · `snack`(분식) · `other`(기타).
-8. **예시 데이터가 나오는 모든 화면에 "시연용 가상 데이터" 표시를 붙인다.**
+8. **예시 데이터(`isDemo: true`)가 나오는 모든 화면에 "시연용 가상 데이터" 표시를 붙인다.** 실제 식당(`isDemo: false`)에는 붙이지 않고, 자료 출처(카카오맵 또는 "© OpenStreetMap")를 표시한다. 실제 식당의 가격 · 인원 · 점수 · 후기처럼 모르는 값은 지어내지 않고 `null`(미확인)로 둔다.
 9. **검색 · 상세 보기는 로그인 없이 된다.** 후기 쓰기를 누를 때만 데모 로그인으로 보낸다. 남의 후기에는 수정 · 삭제 버튼을 보여 주지 않는다.
 
 **주요 데이터 모양** (자세한 것은 계약서 v2)
@@ -163,12 +171,12 @@ src/
     restaurants/       식당 카드, 걸러 보기, 비교
     reviews/           후기 목록, 작성 폼, 별점
     auth/              LoginGate (로그인 확인)
-  services/            예시 데이터 통로 — restaurantService, reviewService, userService
+  services/            예시 데이터 통로 — restaurantService, reviewService, userService, companyService, preRegistrationService
   mocks/               예시 데이터 JSON
   styles/              tokens.css, global.css
   utils/               거리, 점수, 걸러 보기 계산
   types/               공통 타입
-  constants/           여러 화면에 겹치는 문구
+  constants/           여러 화면에 겹치는 문구(labels.ts), 주소(routes.ts)
 docs/                  문서
 ```
 
@@ -186,6 +194,8 @@ docs/                  문서
 | 공통 부품은 가져다 쓴다 | Header · BottomNav · SearchBar · EmptyState 등은 `components/common`의 것을 쓴다. 복사해 새로 만들지 않는다 | 모든 화면이 같은 모양 |
 | 색 · 간격은 토큰으로 | `tokens.css`의 변수만 쓴다. 색 코드와 임의의 px 값을 직접 적지 않는다 | 디자인이 한 번에 바뀐다 |
 | 스타일은 파일별로 | CSS Modules — 부품마다 자기 `.module.css` | 5명의 스타일이 서로 덮어쓰지 않는다 |
+| 통로는 한 문으로 | `import { restaurantService, isApiError } from '../services'`처럼 `src/services`(index)에서만 가져온다. 결과는 `{ data, meta? }` 모양이고, 실패하면 `ApiError`(`status` 400/401/403/404)를 던진다 | 서버 API와 같은 모양이라 나중에 바꾸기 쉽다 |
+| 주소는 한 곳 | 주소는 `src/constants/routes.ts`의 `ROUTES`, `toRestaurantDetail(id)` 등을 쓴다. 문자열로 직접 적지 않는다. 주소 연결(`src/app/router.tsx`)은 1번만 고친다 | 핀과 카드가 같은 상세를 연다 |
 | 겹치는 문구는 한 곳 | 아래 문구는 `src/constants/labels.ts`에서 가져온다. 화면에 직접 적지 않는다 | 표기가 갈리지 않는다 |
 
 **한 곳에서 가져오는 문구**: `시연용 가상 데이터` · `미확인` · `평가 부족` · `모의 지도` · 가상 접수 안내 · 데모 로그인 안내 · "실제 알림은 발송되지 않는 시연용" · 음식 종류 이름. 한 화면에서만 쓰는 제목 · 버튼 글은 그 페이지에 그대로 쓴다.
@@ -203,7 +213,7 @@ docs/                  문서
 | surface | `#FFF7ED` | 카드 · 강조 영역 |
 | radius | 12px | 카드 · 입력칸 모서리 |
 | spacing | 8px 단위 | 8 / 16 / 24 / 32px |
-| font | Pretendard → Noto Sans KR → sans-serif | |
+| font | ~~Pretendard → Noto Sans KR → sans-serif~~ → 로고: `Cafe24Surround`, UI/본문: `SweetVariable` (`Sweet`) → `Noto Sans KR` → `sans-serif` (2026-12-20, `docs/bapjallal.md` 반영) | 아이콘: Google Material Symbols Rounded, 다크모드(`data-theme="dark"`) 지원 |
 
 - 휴대폰 360px · 태블릿 768px · 컴퓨터 1280px에서 잘림과 가로 스크롤이 없어야 한다. 휴대폰은 카드 1열 + 아래쪽 탭.
 - 버튼 최소 높이 44px, 포커스 표시, 입력칸 라벨, 이미지 대체 글.
@@ -276,7 +286,7 @@ docs/                  문서
 ## 9. 예시 데이터 규칙
 
 - 모양은 `src/types`가 기준이다. 항목 이름과 ID는 계약서 v2를 따른다.
-- 모든 식당에 `isDemo: true`. **실제 식당 이름 · 실제 사람 이름 · 실제 후기를 가져오지 않는다.**
+- `src/mocks`의 모든 식당에 `isDemo: true`. **여기에는 실제 식당 이름 · 실제 사람 이름 · 실제 후기를 넣지 않는다.** 실제 식당은 `src/services/realPlaces.ts`가 카카오나 오픈스트리트맵에서 불러온다.
 - 식당 15~30곳, 메뉴, 후기, 회사(위치 선택용), 데모 사용자 2명 이상.
 - **예외 사례를 일부러 넣는다** — 없으면 확인할 수 없는 테스트 항목이 있다:
 
